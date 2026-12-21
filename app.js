@@ -213,7 +213,7 @@ async function savePDF() {
 
 // ---------- boot ----------
 async function boot() {
-  DATA = await (await fetch("data.json")).json();
+  DATA = await (await fetch("data.json?v=" + Date.now())).json();
   const S = DATA.settings;
   opt($("term"), S.terms.map(t => [t[0], t[4] ? `${t[0]} (EMT)` : t[0]]));
   opt($("split"), Array.from({ length: 12 }, (_, i) => [String(i + 1), i ? `${i + 1} months` : "No split"]));

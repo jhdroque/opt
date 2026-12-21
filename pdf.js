@@ -70,7 +70,7 @@ window.OPTPDF = (() => {
     row(G.rh, p => {
       p.text("Amount", (G.phpX + G.amtR) / 2 + 12, { align: "center", bold: true });
       p.text("Due Date", G.dateR, { align: "right", bold: true });
-      p.line(G.phpX - 4, 3, G.dateR, 3);
+      p.line(G.labelX - 2, 3, G.dateR + 2, 3);
       usd && p.text("Reservation", G.usdR - 3, { align: "right", bold: true, size: 8 });
     }, { green: true });
     row(G.rh, p => {
@@ -128,7 +128,7 @@ window.OPTPDF = (() => {
     row(G.rh, p => {
       p.text("Total Contract Price", G.labelX, { bold: true }); p.text("PHP", G.phpX, { bold: true });
       p.text(money(r.total), G.amtR, { align: "right", bold: true });
-      p.line(G.labelX, -G.rh + 3, G.amtR + 4, -G.rh + 3); p.line(G.labelX, 3, G.amtR + 4, 3);
+      p.line(G.labelX - 2, -G.rh + 3, G.dateR + 2, -G.rh + 3); p.line(G.labelX - 2, 3, G.dateR + 2, 3);
       usdCell(p, r.total, true);
     }, { green: true });
     blank(1);
