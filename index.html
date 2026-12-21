@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" href="logo_CAB.png">
+<link rel="apple-touch-icon" href="logo_CAB.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OPT Generator</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#10151f);--card:light-dark(#ffffff,#18202d);--ink:light-dark(#18202d,#eef0f3);--mute:light-dark(#5f6672,#9aa3b2);--line:light-dark(#e3ded3,#2a3444);--navy:#1f2a44;--gold:#b08d57;--goldink:light-dark(#8a6a3a,#d4b483);--bad:light-dark(#a1121f,#ff8a8a);--badbg:light-dark(#fde7e9,#3a1a1f);--ok:light-dark(#1f6b3a,#7fd69c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0}
+button,input,select{font:inherit;font-size:16px}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:#fff;padding:18px 20px 16px}
+header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
+header h1{font-size:34px;line-height:1.05}
+header p{margin:2px 0 0;color:#cfd5e0;font-size:13px}
+#avail{display:flex;gap:10px;align-items:center;font-size:13px;color:#e6e9ef}
+#avail .dot{width:9px;height:9px;border-radius:50%;background:#9aa3b2;flex:none}
+#avail.live .dot{background:#5fd38a}#avail.saved .dot{background:var(--gold)}
+#refresh{background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
+</style>
+<header><div class="in">
+  <div><h1>OPT Generator</h1><p>Rockwell at Nepo Center · The Aurelio · The BenCab</p></div>
+  <div id="avail"><span class="dot"></span><span id="availText">Loading availability…</span><button id="refresh" type="button">Sign in with Google</button></div>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:18px 16px 110px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){main{grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:start}#out{position:sticky;top:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 6px;margin-bottom:14px}
+.card h2{font-size:22px;margin-bottom:10px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:12px}
+label>input,label>select{display:block;width:100%;margin-top:4px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:light-dark(#fbfaf7,#121925);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:4px 0 12px}
+.seg button{flex:1;min-height:44px;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:6px 8px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:14px;min-height:40px}
+.chk input{width:22px;height:22px;accent-color:var(--navy)}
+.unitfacts{font-size:13px;color:var(--mute);margin:-4px 0 12px}
+.hide{display:none!important}
+details summary{cursor:pointer;color:var(--goldink);font-size:14px;margin:0 0 12px}
+</style>
+<main>
+<section id="form">
+  <div class="card">
+    <h2>Unit</h2>
+    <div class="seg" id="towerSeg"><button type="button" data-v="AUR">The Aurelio</button><button type="button" data-v="CAB">The BenCab</button></div>
+    <label>Available unit<select id="unit"></select></label>
+    <div class="unitfacts" id="unitFacts"></div>
+  </div>
+  <div class="card">
+    <h2>Client</h2>
+    <div class="two">
+      <label>Salutation<input id="salutation" placeholder="Mr. &amp; Mrs."></label>
+      <label>Name<input id="client" placeholder="Juan Dela Cruz"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Payment terms</h2>
+    <label>Payment term<select id="term"></select></label>
+    <div style="font-size:13px;color:var(--mute)">Payment option</div>
+    <div class="seg" id="optionSeg"><button type="button" data-v="S">Straight</button><button type="button" data-v="L">Lumpsum</button><button type="button" data-v="B">Both</button></div>
+    <div class="two">
+      <label>Split downpayment<select id="split"></select></label>
+      <label>Parking<select id="parking"></select></label>
+    </div>
+    <div class="two hide" id="customPark">
+      <label>Custom: no. of slots<input id="customParkSlots" type="number" inputmode="numeric" min="0" value="1"></label>
+      <label>Custom: total price<input id="customParkPrice" type="number" inputmode="numeric" min="0" value="1450000"></label>
+    </div>
+    <div class="two">
+      <label>Discount name on OPT<input id="discName" placeholder="2% Rockwell Discount"></label>
+      <label>Promo discount %<input id="discPct" type="number" inputmode="decimal" step="0.01" min="0" value="0"></label>
+    </div>
+    <label>UO / broker rebate % (added, not checked)<input id="rebatePct" type="number" inputmode="decimal" step="0.01" min="0" value="0"></label>
+  </div>
+  <div class="card" id="promoCard">
+    <h2>BenCab promo <span style="font:500 13px Inter;color:var(--mute)">memo 98775</span></h2>
+    <label>Promo<select id="promo">
+      <option value="ext">Standard – Extended turnover</option><option value="earlier">Standard – Earlier turnover</option>
+      <option value="cash">Standard – Cash (discount ceiling)</option><option value="emt">EMT – Early Move-in Term</option><option value="none">None</option></select></label>
+    <label id="earlierWrap">Earlier turnover date<select id="earlierDate"></select></label>
+  </div>
+  <div class="card">
+    <h2>Output</h2>
+    <label class="chk"><input type="checkbox" id="plans" checked> Include keyplan &amp; unit plan</label>
+    <label class="chk"><input type="checkbox" id="showUSD" checked> Show USD column</label>
+    <details><summary>More settings</summary>
+      <div class="two">
+        <label>Exchange rate (PHP per USD)<input id="fx" type="number" inputmode="decimal" step="0.01" value="59"></label>
+        <label>Reservation fee<input id="rf" type="number" inputmode="numeric" value="100000"></label>
+        <label>Reservation date (blank = today)<input id="resDate" type="date"></label>
+        <label>Turnover override<input id="toOverride" type="month"></label>
+        <label>No. of lumpsums<select id="nLS"><option>1</option><option>2</option><option>3</option><option selected>4</option></select></label>
+        <label>Lumpsum share of amortization %<input id="lsShare" type="number" value="50"></label>
+      </div>
+    </details>
+  </div>
+</section>
+
+<style>
+#out .card{padding:18px}
+.big{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 20px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:12px}
+.big .k{font-size:13px;color:var(--mute)}.big .v{font-family:"Cormorant Garamond",serif;font-size:44px;line-height:1;font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin-bottom:12px}
+.facts div{border-left:3px solid var(--gold);padding-left:10px}.facts b{display:block;font-size:17px;font-weight:600}.facts span{font-size:12.5px;color:var(--mute)}
+#check{font-weight:600;margin:4px 0 10px}#check.bad{color:var(--bad)}#check.ok{color:var(--ok)}
+#warn{list-style:none;padding:0;margin:0 0 12px}#warn li{background:var(--badbg);color:var(--bad);border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:14px}
+#save{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:5;background:var(--gold);color:#1b1408;border:0;border-radius:999px;padding:14px 30px;font-weight:700;font-size:16px;min-height:52px;box-shadow:0 6px 20px #0004;cursor:pointer}
+#save:disabled{opacity:.6;cursor:progress}
+#msg{font-size:13px;color:var(--mute);min-height:18px}
+.sched{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);font-weight:600;font-size:12.5px;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}tr.hl td{font-weight:600}tr.ls td{color:var(--goldink);font-weight:600}
+</style>
+<section id="out">
+  <div class="card">
+    <div class="big"><div><div class="k" id="unitLine">—</div><div class="v" id="tcp">—</div><div class="k">Total contract price</div></div>
+      <div style="text-align:right"><div class="k" id="viewLabel"></div></div></div>
+    <div class="facts" id="facts"></div>
+    <div id="check"></div>
+    <ul id="warn"></ul>
+    <div class="seg hide" id="viewSeg" style="max-width:280px"><button type="button" data-v="S">Straight</button><button type="button" data-v="L">Lumpsum</button></div>
+    <div class="sched"><table><thead><tr><th>Payment</th><th>Due date</th><th style="text-align:right">PHP</th><th style="text-align:right" id="usdHead">USD</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p id="msg"></p>
+  </div>
+</section>
+</main>
+<button id="save" type="button">Save PDF</button>
+
+<script src="jspdf.umd.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script src="pdf.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
