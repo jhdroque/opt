@@ -220,8 +220,9 @@ async function boot() {
   opt($("parking"), ["Default", "None", "One Indoor", "Tandem", "Side-by-Side", "Custom"].map(x => [x, x]));
   opt($("earlierDate"), S.promo.earlierDates.map(e => [e[0], e[0]]));
   const defaults = { term: "10-30-60", split: "1", parking: "Default", promo: "ext", earlierDate: "Jun 2027", fx: String(S.fx), rf: String(S.rf),
-    nLS: "4", lsShare: "50", discPct: "0", rebatePct: "0", plans: true, showUSD: true, customParkSlots: "1", customParkPrice: "1450000" };
+    nLS: "4", lsShare: "50", discPct: "0", rebatePct: "0", plans: true, showUSD: false, customParkSlots: "1", customParkPrice: "1450000" };
   for (const k in defaults) if (state[k] === undefined || state[k] === "") state[k] = defaults[k];
+  if (!state.usdDefaultOff) { state.showUSD = false; state.usdDefaultOff = 1; persist(); }  // one-time: USD now off by default
   writeForm();
   seg("towerSeg", "tower", () => { fillUnits(); readForm(); });
   seg("optionSeg", "option");
