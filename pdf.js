@@ -17,7 +17,7 @@ window.OPTPDF = (() => {
     // header: logo + exchange-rate box
     row(G.rh * 4.6, p => {
       const T0 = -G.rh * 4.6 + 3.6;                       // row top, relative to the baseline
-      p.image(logo, 150, T0 + 2, 210, 210 * logo.h / logo.w);
+      p.image(logo, usd ? 150 : (G.dateR - 210) / 2, T0 + 2, 210, 210 * logo.h / logo.w);
       if (usd) {
         p.fill(G.usdL, T0 + 6, G.usdR - G.usdL, G.rh * 3.3, GREEN);
         p.text(`1 USD = ${r.fx} PHP`, (G.usdL + G.usdR) / 2, { y: T0 + 6 + G.rh * 0.8, align: "center", bold: true, size: 8.5 });
@@ -26,28 +26,34 @@ window.OPTPDF = (() => {
       }
     });
     blank(1);
-    // price block (order and columns follow each tower's template)
-    const pr = (label, amt, col, { bold = false, rule = "", php = false } = {}) => row(G.rh, p => {
-      p.text(label, G.labelX, { bold });
-      if (php) p.text("PHP", G.phpX, { bold });
-      if (amt !== null) p.text(money(amt), col, { align: "right", bold });
-      if (rule.includes("t")) p.line(G.labelX, -G.rh + 3, G.dateR, -G.rh + 3);
-      if (rule.includes("b")) p.line(G.labelX, 3, G.dateR, 3);
-      usdCell(p, amt, bold);
-    }, { green: true });
+    // price block: boxed like the templates; every amount right-aligned in the merged amount cell;
+    // a short rule under the parking amount; Total Contract Price ruled top and bottom
+    const BOXL = G.labelX - 2, BOXR = G.dateR + 2, SUBL = 272;
+    const blk = [];
+    const pr = (label, amt, { bold = false, php = false, under = false, tcp = false } = {}) => blk.push({ label, amt, bold, php, under, tcp });
     if (r.u.tower === "AUR") {
-      pr("Unit price with VAT", r.price, G.amtR, { php: true });
-      if (r.disc > 0) { pr(r.discLabel, r.discAmt, G.amtR); pr("Unit price", r.netUnit, G.amtR); }
-      pr(r.parkLabel, r.pPrice, G.dateR);
-      pr("Total price", r.netUnit + r.pPrice, G.amtR, { rule: "t" });
-      pr("Total Contract Price", r.tcp, G.amtR, { bold: true, rule: "tb", php: true });
+      pr("Unit price with VAT", r.price, { php: true });
+      if (r.disc > 0) { pr(r.discLabel, r.discAmt, { bold: true }); pr("Unit price", r.netUnit); }
+      pr(r.parkLabel, r.pPrice, { under: true });
+      pr("Total price", r.netUnit + r.pPrice);
     } else {
-      pr("Unit price with VAT", r.price, G.dateR, { php: true });
-      pr(r.parkLabel, r.pPrice, G.dateR);
-      pr("Total price", r.price + r.pPrice, G.dateR, { rule: "t" });
-      if (r.disc > 0) { pr(r.discLabel, r.discAmt, G.dateR); pr("Total price", r.tcp, G.dateR, { rule: "t" }); }
-      pr("Total Contract Price", r.tcp, G.dateR, { bold: true, rule: "tb", php: true });
+      pr("Unit price with VAT", r.price, { php: true });
+      pr(r.parkLabel, r.pPrice, { under: true });
+      pr("Total price", r.price + r.pPrice);
+      if (r.disc > 0) { pr(r.discLabel, r.discAmt, { bold: true }); pr("Total price", r.tcp); }
     }
+    pr("Total Contract Price", r.tcp, { bold: true, php: true, tcp: true });
+    blk.forEach((b, i) => row(G.rh, p => {
+      const top = -G.rh + 3, bot = 3;
+      p.text(b.label, G.labelX, { bold: b.bold });
+      if (b.php) p.text("PHP", G.phpX, { bold: b.bold });
+      if (b.amt !== null) p.text(money(b.amt), G.dateR, { align: "right", bold: b.bold });
+      p.line(BOXL, top, BOXL, bot); p.line(BOXR, top, BOXR, bot);            // box sides
+      if (i === 0 || b.tcp) p.line(BOXL, top, BOXR, top);                     // box top / TCP top
+      if (b.tcp) p.line(BOXL, bot, BOXR, bot);                                // TCP bottom
+      if (b.under) p.line(SUBL, bot, BOXR, bot);                              // rule under parking amount
+      usdCell(p, b.amt, b.bold);
+    }, { green: true }));
     blank(2);
     // client & unit details
     const det = [["Purchaser/s:", r.purchaser], ["Reservation Date:", monthYear(r.res)], ["Project:", r.T.project],
@@ -182,8 +188,9 @@ window.OPTPDF = (() => {
     }
     const hOf = rs => rs.reduce((a, x) => a + x.h, 0) + 8;
     const maxH = Math.max(...pages.map(hOf));
-    const s = Math.min(1.12, (PW - 2 * M) / G.W, (PH - 2 * M) / maxH);
-    const ox = (PW - G.W * s) / 2;
+    const W = r.showUSD ? G.W : G.dateR + 4;                   // USD off: print area ends at the date column
+    const s = Math.min(1.3, (PW - 2 * M) / W, (PH - 2 * M) / maxH);
+    const ox = (PW - W * s) / 2 + (r.showUSD ? 0 : 2 * s);
     pages.forEach((rs, i) => {
       if (!(first && i === 0)) doc.addPage("a4", "portrait");
       const h = hOf(rs) * s;
