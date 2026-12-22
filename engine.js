@@ -35,8 +35,8 @@ window.OPT = (() => {
     const discAmt = promoAmt + rebateAmt, disc = base ? discAmt / base : 0;
     const tcp = price + pPrice - discAmt;
     const discLines = [];
-    if (promoAmt > 0) discLines.push({ label: `Less: (${inp.discName ? inp.discName : pct(promoDisc) + " Discount"})`, amt: promoAmt });
-    if (rebateAmt > 0) discLines.push({ label: `Less: (${inp.rebateName ? inp.rebateName : pct(rebate) + " UO / Broker Discount"})`, amt: rebateAmt });
+    if (promoAmt > 0) discLines.push({ label: `Less: (${inp.discName ? inp.discName : pct(promoDisc) + " Promo Discount"})`, amt: promoAmt, after: base - promoAmt });
+    if (rebateAmt > 0) discLines.push({ label: `Less: (${inp.rebateName ? inp.rebateName : pct(rebate) + " Rockwell Discount"})`, amt: rebateAmt, after: base - discAmt });
     const discLabel = discLines.length ? discLines[0].label : "";
 
     // term
