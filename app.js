@@ -147,9 +147,13 @@ function render() {
   const term = DATA.settings.terms.find(t => t[0] === state.term);
   $("split").disabled = !!(term && term[4]);
   if (term && term[4]) $("split").value = String(term[4]);
-  const both = state.option === "B";
+  const cash = state.term === "Cash";
+  ["optionSeg", "optionLbl"].forEach(id => $(id) && $(id).classList.toggle("hide", cash));
+  $("split").closest("label").classList.toggle("hide", cash);
+  if (state.tower === "CAB") $("promo").closest("label").title = cash ? "Cash term uses the memo's cash discount ceiling" : "";
+  const both = state.option === "B" && !cash;
   $("viewSeg").classList.toggle("hide", !both);
-  const v = both ? view : state.option;
+  const v = cash ? "S" : both ? view : state.option;
   const r = compute(DATA, PRICES, inputs(), v);
   const tb = $("rows"); tb.textContent = "";
   if (!r.ok) { $("tcp").textContent = "—"; $("facts").textContent = ""; $("warn").innerHTML = ""; return; }
@@ -158,7 +162,11 @@ function render() {
   $("unitFacts").textContent = `Floor ${r.u.floor} · ${r.u.orient} · ${r.u.sqm} sqm · default parking: ${r.u.parking}`;
   $("tcp").textContent = "₱" + money(r.tcp);
   $("viewLabel").textContent = r.optionText;
-  const f = [
+  const f = r.isCash ? [
+    ["₱" + money(r.cashAmt), "Cash payment · 30 days after reservation"],
+    ["₱" + money(r.rf), `Reservation fee · ${monthYear(r.res)}`],
+    ["₱" + money(r.handover), `Handover fees (est. ${Math.round(r.handoverPct * 1000) / 10}%)`],
+  ] : [
     [r.dpP > 0 ? "₱" + money(r.dpTotal) : "—", r.dpP > 0 ? `Downpayment ${pct(r.dpP)} less RF · ${r.dpLines.length ? r.N + " payments" : longDate(r.dpDate)}` : "No downpayment (20-80)"],
     [`${r.M} months`, `${longDate(r.firstMA)} – ${longDate(r.lastMA)}`],
     ["₱" + money(r.M ? r.monthlyPart / r.M : 0), "Monthly amortization"],
@@ -182,6 +190,12 @@ function render() {
     tb.append(tr);
   };
   add("Reservation fee", monthYear(r.res), r.rf, "hl");
+  if (r.isCash) {
+    add("Cash payment (100%)", "30 days after reservation", r.cashAmt, "hl");
+    add("Total contract price", "", r.total, "hl");
+    $("msg").textContent = Math.abs(r.total - r.tcp) < 0.01 ? "" : "Schedule does not add up to the TCP — check inputs.";
+    return;
+  }
   if (r.dpP > 0) {
     if (r.dpLines.length) r.dpLines.forEach(l => add(`Downpayment ${l.n} of ${r.N}`, longDate(l.date), l.amt));
     else add("Downpayment", longDate(r.dpDate), r.dpTotal, "hl");
@@ -208,7 +222,7 @@ async function savePDF() {
   btn.disabled = true; msg.textContent = "Building PDF…";
   try {
     const inp = inputs();
-    const views = state.option === "B" ? ["S", "L"] : [state.option];
+    const views = state.term === "Cash" ? ["S"] : state.option === "B" ? ["S", "L"] : [state.option];
     const rs = views.map(v => compute(DATA, PRICES, inp, v));
     if (!rs[0].ok) throw new Error("Pick a unit first.");
     const purchaser = `${state.salutation || ""} ${state.client || ""}`.trim();
@@ -236,7 +250,7 @@ async function savePDF() {
 async function boot() {
   DATA = await (await fetch("data.json?v=" + Date.now())).json();
   const S = DATA.settings;
-  opt($("term"), S.terms.map(t => [t[0], t[4] ? `${t[0]} (EMT)` : t[0]]));
+  opt($("term"), S.terms.map(t => [t[0], t[0] === "Cash" ? "Cash (100%, 30 days after reservation)" : t[4] ? `${t[0]} (EMT)` : t[0]]));
   opt($("split"), Array.from({ length: 12 }, (_, i) => [String(i + 1), i ? `${i + 1} months` : "No split"]));
   opt($("parking"), ["Default", "None", "One Indoor", "Tandem", "Side-by-Side", "Custom"].map(x => [x, x]));
   const defaults = { term: "10-30-60", split: "1", parking: "Default", promo: "std", earlierDate: "Sep 2027", fx: String(S.fx), rf: String(S.rf),

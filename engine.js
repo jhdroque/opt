@@ -44,6 +44,7 @@ window.OPT = (() => {
     const N = fixedSplit > 0 ? fixedSplit : Math.max(1, Math.min(12, Math.round(+inp.split || 1)));
 
     const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+    const isCash = term[0] === "Cash";
     // promo (memo 98775)
     const P = S.promo, fn = floorNum(u.floor);
     let promoCode = 0, allowed = 0, promoTO = null, earlierPct = null, outright = 0;
@@ -51,7 +52,7 @@ window.OPT = (() => {
     else {
       // memo 98775: Standard promo with an explicit turnover date (Mar/Jun/Sep/Dec 2027), Cash, EMT, None.
       // In the memo table N/A (null) = turnover not offered for that floor; "-" (0) = allowed, outright discount only.
-      const pc = inp.promo === "ext" || inp.promo === "earlier" ? "std" : inp.promo;
+      const pc = isCash && inp.promo !== "none" ? "cash" : inp.promo === "ext" || inp.promo === "earlier" ? "std" : inp.promo;
       promoCode = { std: 2, cash: 3, emt: 4, none: 5 }[pc] || 5;
       const sp = P.special[u.unit];
       const band = P.bands.find(b => fn >= b[0] && fn <= b[1]);
@@ -100,35 +101,35 @@ window.OPT = (() => {
     const firstMA = d28(res.getFullYear(), res.getMonth() + 1 + (dpP > 0 ? 1 : 0), day);
     const lastMA = d28(TO.getFullYear(), TO.getMonth() - 1, day);
     const M = Math.max(0, ym(lastMA) - ym(firstMA) + 1);
-    if (M <= 0) warn.push("Turnover is too soon for amortization — check the turnover date.");
-    const amTotal = tcp * amP - (dpP > 0 ? 0 : rf);
+    if (M <= 0 && !isCash) warn.push("Turnover is too soon for amortization — check the turnover date.");
+    const amTotal = isCash ? 0 : tcp * amP - (dpP > 0 ? 0 : rf);
     const share = +inp.lsShare / 100;
     const monthlyPart = ls ? amTotal * (1 - share) : amTotal, lsPart = amTotal - monthlyPart;
     const wantLS = Math.max(1, Math.min(4, Math.round(+inp.nLS || 4)));
-    const nLS = ls && M > 1 ? Math.min(wantLS, M - 1) : 0;
+    const nLS = ls && !isCash && M > 1 ? Math.min(wantLS, M - 1) : 0;
     if (ls && nLS && nLS < wantLS) warn.push(`Lumpsums reduced to ${nLS} (only ${M} months).`);
     const step = nLS ? Math.floor((M - 1) / nLS) : 0;
     const pos = Array.from({ length: nLS }, (_, k) => (k + 1) * step);          // lumpsum after monthly #pos
     const lines = [];
-    for (let uIdx = 1; uIdx <= M + nLS; uIdx++) {
+    for (let uIdx = 1; !isCash && uIdx <= M + nLS; uIdx++) {
       let k = 0, isLS = false;
       pos.forEach((p, j) => { if (p + j + 1 <= uIdx) k++; if (p + j + 1 === uIdx) isLS = true; });
       const j = uIdx - k;
       lines.push({ isLS, n: j, k, date: d28(firstMA.getFullYear(), firstMA.getMonth() + j - 1, day),
         amt: isLS ? lsPart / nLS : monthlyPart / M });
     }
-    const toAmt = tcp * toP;
-    const total = rf + dpTotal + lines.reduce((a, l) => a + l.amt, 0) + toAmt;
+    const toAmt = tcp * toP, cashAmt = isCash ? tcp - rf : 0;
+    const total = rf + cashAmt + dpTotal + lines.reduce((a, l) => a + l.amt, 0) + toAmt;
     return {
       ok: true, u, T, price, pType, pPrice, pSlots, parkLabel, parkNote, disc, discAmt, discLabel, tcp,
       netUnit: price - (u.tower === "AUR" ? discAmt : 0),
       term: term[0], dpP, amP, toP, ls, rf, res, N, dpTotal, dpLines, dpDate, firstMA, lastMA, M, amTotal,
       amShownPct: ls ? amP * (1 - share) : amP, monthlyPart, lsPart, nLS, lsPct: nLS ? amP * share / nLS : 0,
-      lines, TO, toAmt, total, handoverPct: T.handover, handover: tcp * T.handover,
+      isCash, cashAmt, lines: isCash ? [] : lines, M: isCash ? 0 : M, TO, toAmt, total, handoverPct: T.handover, handover: tcp * T.handover,
       toStatus: typeof toStatus === "undefined" ? null : toStatus, promoNote: typeof promoNote === "undefined" ? "" : promoNote,
       fx: +inp.fx || 0, showUSD: inp.showUSD && +inp.fx > 0, warn, allowed, discOver, promoCode, promoTO,
       acNote: DATA.settings.promo.acUnits[u.unit] === true,
-      optionText: ls ? "Lumpsum Term at Zero Interest" : "Straight Term at Zero Interest",
+      optionText: isCash ? "Cash" : ls ? "Lumpsum Term at Zero Interest" : "Straight Term at Zero Interest",
     };
   }
   return { compute, MONTHS, monthYear, longDate, fullDate, pct, floorNum, parseYM };

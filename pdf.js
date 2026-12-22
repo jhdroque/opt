@@ -61,76 +61,112 @@ window.OPTPDF = (() => {
       ["Area:", r.u.sqm ? `${r.u.sqm} sqm. / ${Math.round(r.u.sqm * 10.76 * 100) / 100} sq.ft` : ""],
       ["Orientation:", r.u.orient], ["Payment Term:", r.term]];
     det.forEach(([a, b]) => row(G.rh, p => { p.text(a, G.labelX); p.text(b, G.valX); }));
-    row(G.rh, p => {
+    if (!r.isCash) row(G.rh, p => {
       p.fill(G.labelX - 2, -G.rh + 3.2, 300, G.rh, r.ls ? [255, 242, 204] : BLUE);
       p.text("Payment Option:", G.labelX, { bold: true }); p.text(r.optionText, G.valX, { bold: true });
     });
     blank(1);
-    // schedule header
-    row(G.rh, p => {
-      p.text("Amount", (G.phpX + G.amtR) / 2 + 12, { align: "center", bold: true });
-      p.text("Due Date", G.dateR, { align: "right", bold: true });
-      p.line(G.labelX - 2, 3, G.dateR + 2, 3);
-      usd && p.text("Reservation", G.usdR - 3, { align: "right", bold: true, size: 8 });
-    }, { green: true });
-    row(G.rh, p => {
-      p.text("Reservation Fee", G.labelX, { bold: true }); p.text("PHP", G.phpX, { bold: true });
-      p.text(money(r.rf), G.amtR, { align: "right", bold: true });
-      p.text(monthYear(r.res), G.dateR, { align: "right", bold: true }); usdCell(p, r.rf, true);
-    }, { green: true });
-    if (r.dpP > 0) {
-      greenLabel("Downpayment");
-      row(G.rh, p => {
-        p.text(pct(r.dpP), G.labelX, { bold: true }); p.text("PHP", G.phpX, { bold: true });
-        p.text(money(r.dpTotal), G.amtR, { align: "right", bold: true });
-        if (!r.dpLines.length) p.text(longDate(r.dpDate), G.dateR, { align: "right", bold: true });
-        usdCell(p, r.dpTotal, true);
+    let lineStart = -1, lineEnd = -1;
+    if (r.isCash) {
+      // cash: boxed schedule — Reservation Fee, 100% Cash Payment due 30 days after reservation, Total Contract Price
+      const L0 = G.labelX - 2, R0 = G.dateR + 2;
+      const crow = (draw, usdLabel, { bottom = false } = {}) => row(G.rh, p => {
+        p.line(L0, -G.rh + 3, L0, 3); p.line(R0, -G.rh + 3, R0, 3);
+        if (bottom) p.line(L0, 3, R0, 3);
+        if (usdLabel && usd) p.text(usdLabel, G.usdR - 3, { align: "right", bold: true, size: 8 });
+        draw && draw(p);
       }, { green: true });
-      row(G.rh, p => p.text("Downpayment", G.labelX, { bold: true }), { green: true });
-      r.dpLines.forEach(l => row(G.rh, p => {
-        p.text(String(l.n), G.numX, { align: "center" }); p.text("PHP", G.phpX);
-        p.text(money(l.amt), G.amtR, { align: "right" }); p.text(longDate(l.date), G.dateR, { align: "right" }); usdCell(p, l.amt);
-      }, { green: true }));
+      row(G.rh, p => {
+        p.text("Amount", (G.phpX + G.amtR) / 2 + 12, { align: "center", bold: true });
+        p.text("Due Date", G.dateR, { align: "right", bold: true });
+        p.line(L0, 3, R0, 3);
+        usd && p.text("Reservation", G.usdR - 3, { align: "right", bold: true, size: 8 });
+      }, { green: true });
+      crow(p => {
+        p.text("Reservation Fee", G.labelX, { bold: true }); p.text("PHP", G.phpX, { bold: true });
+        p.text(money(r.rf), G.amtR, { align: "right", bold: true });
+        p.text(monthYear(r.res), G.dateR, { align: "right" }); usdCell(p, r.rf, true);
+      });
+      crow(null, "Cash Payment");
+      crow(p => {
+        p.text("100.00%", G.labelX, { bold: true }); p.text("PHP", G.phpX, { bold: true });
+        p.text(money(r.cashAmt), G.amtR, { align: "right", bold: true });
+        p.text("30 days after Reservation", G.dateR, { align: "right", size: 7.8 }); usdCell(p, r.cashAmt, true);
+      });
+      crow(p => p.text("Cash Payment", G.labelX, { bold: true }));
+      crow(null);
+      crow(null, "Total Contract Price");
+      crow(p => {
+        p.text("Total Contract Price", G.labelX, { bold: true }); p.text("PHP", G.phpX, { bold: true });
+        p.text(money(r.total), G.amtR, { align: "right", bold: true }); usdCell(p, r.total, true);
+      }, null, { bottom: true });
+    } else {
+      // schedule header
+      row(G.rh, p => {
+        p.text("Amount", (G.phpX + G.amtR) / 2 + 12, { align: "center", bold: true });
+        p.text("Due Date", G.dateR, { align: "right", bold: true });
+        p.line(G.labelX - 2, 3, G.dateR + 2, 3);
+        usd && p.text("Reservation", G.usdR - 3, { align: "right", bold: true, size: 8 });
+      }, { green: true });
+      row(G.rh, p => {
+        p.text("Reservation Fee", G.labelX, { bold: true }); p.text("PHP", G.phpX, { bold: true });
+        p.text(money(r.rf), G.amtR, { align: "right", bold: true });
+        p.text(monthYear(r.res), G.dateR, { align: "right", bold: true }); usdCell(p, r.rf, true);
+      }, { green: true });
+      if (r.dpP > 0) {
+        greenLabel("Downpayment");
+        row(G.rh, p => {
+          p.text(pct(r.dpP), G.labelX, { bold: true }); p.text("PHP", G.phpX, { bold: true });
+          p.text(money(r.dpTotal), G.amtR, { align: "right", bold: true });
+          if (!r.dpLines.length) p.text(longDate(r.dpDate), G.dateR, { align: "right", bold: true });
+          usdCell(p, r.dpTotal, true);
+        }, { green: true });
+        row(G.rh, p => p.text("Downpayment", G.labelX, { bold: true }), { green: true });
+        r.dpLines.forEach(l => row(G.rh, p => {
+          p.text(String(l.n), G.numX, { align: "center" }); p.text("PHP", G.phpX);
+          p.text(money(l.amt), G.amtR, { align: "right" }); p.text(longDate(l.date), G.dateR, { align: "right" }); usdCell(p, l.amt);
+        }, { green: true }));
+        blank(1, true);
+      }
       blank(1, true);
+      row(G.rh, p => {
+        p.text(pct(r.amShownPct), G.labelX, { bold: true }); p.text(`${r.M} months`, G.numX - 22, { bold: true });
+        p.text("PHP", G.phpX, { bold: true }); p.text(money(r.monthlyPart), G.amtR, { align: "right", bold: true });
+        usdCell(p, r.monthlyPart, true);
+      }, { green: true });
+      row(G.rh, p => {
+        p.text("Amortization", G.labelX, { bold: true }); p.text("equal payment", G.numX - 22, { bold: true });
+        usd && p.text("Monthly Amortization", G.usdR - 3, { align: "right", bold: true, size: 8 });
+      }, { green: true });
+      lineStart = R.length;
+      r.lines.forEach((l, i) => row(G.rh, p => {
+        const prevLS = i > 0 && r.lines[i - 1].isLS;
+        if (l.isLS) p.text(pct(r.lsPct, 3), G.labelX, { bold: true });
+        else if (prevLS) p.text("Lumpsum", G.labelX, { bold: true });
+        if (!l.isLS) p.text(String(l.n), G.numX, { align: "center" });
+        p.text("PHP", G.phpX, { bold: l.isLS });
+        p.text(money(l.amt), G.amtR, { align: "right", bold: l.isLS });
+        p.text(longDate(l.date), G.dateR, { align: "right", bold: l.isLS });
+        usdCell(p, l.amt, l.isLS);
+      }, { green: true, amLine: true }));
+      lineEnd = R.length;
+      blank(1, true);
+      greenLabel("Upon Turnover Balance");
+      row(G.rh, p => {
+        p.text(pct(r.toP), G.labelX, { bold: true }); p.text("PHP", G.phpX, { bold: true });
+        p.text(money(r.toAmt), G.amtR, { align: "right", bold: true });
+        p.text(monthYear(r.TO), G.dateR, { align: "right" }); usdCell(p, r.toAmt, true);
+      }, { green: true });
+      row(G.rh, p => p.text("Upon Turnover", G.labelX, { bold: true }), { green: true });
+      blank(1, true);
+      greenLabel("Total Contract Price");
+      row(G.rh, p => {
+        p.text("Total Contract Price", G.labelX, { bold: true }); p.text("PHP", G.phpX, { bold: true });
+        p.text(money(r.total), G.amtR, { align: "right", bold: true });
+        p.line(G.labelX - 2, -G.rh + 3, G.dateR + 2, -G.rh + 3); p.line(G.labelX - 2, 3, G.dateR + 2, 3);
+        usdCell(p, r.total, true);
+      }, { green: true });
     }
-    blank(1, true);
-    row(G.rh, p => {
-      p.text(pct(r.amShownPct), G.labelX, { bold: true }); p.text(`${r.M} months`, G.numX - 22, { bold: true });
-      p.text("PHP", G.phpX, { bold: true }); p.text(money(r.monthlyPart), G.amtR, { align: "right", bold: true });
-      usdCell(p, r.monthlyPart, true);
-    }, { green: true });
-    row(G.rh, p => {
-      p.text("Amortization", G.labelX, { bold: true }); p.text("equal payment", G.numX - 22, { bold: true });
-      usd && p.text("Monthly Amortization", G.usdR - 3, { align: "right", bold: true, size: 8 });
-    }, { green: true });
-    const lineStart = R.length;
-    r.lines.forEach((l, i) => row(G.rh, p => {
-      const prevLS = i > 0 && r.lines[i - 1].isLS;
-      if (l.isLS) p.text(pct(r.lsPct, 3), G.labelX, { bold: true });
-      else if (prevLS) p.text("Lumpsum", G.labelX, { bold: true });
-      if (!l.isLS) p.text(String(l.n), G.numX, { align: "center" });
-      p.text("PHP", G.phpX, { bold: l.isLS });
-      p.text(money(l.amt), G.amtR, { align: "right", bold: l.isLS });
-      p.text(longDate(l.date), G.dateR, { align: "right", bold: l.isLS });
-      usdCell(p, l.amt, l.isLS);
-    }, { green: true, amLine: true }));
-    const lineEnd = R.length;
-    blank(1, true);
-    greenLabel("Upon Turnover Balance");
-    row(G.rh, p => {
-      p.text(pct(r.toP), G.labelX, { bold: true }); p.text("PHP", G.phpX, { bold: true });
-      p.text(money(r.toAmt), G.amtR, { align: "right", bold: true });
-      p.text(monthYear(r.TO), G.dateR, { align: "right" }); usdCell(p, r.toAmt, true);
-    }, { green: true });
-    row(G.rh, p => p.text("Upon Turnover", G.labelX, { bold: true }), { green: true });
-    blank(1, true);
-    greenLabel("Total Contract Price");
-    row(G.rh, p => {
-      p.text("Total Contract Price", G.labelX, { bold: true }); p.text("PHP", G.phpX, { bold: true });
-      p.text(money(r.total), G.amtR, { align: "right", bold: true });
-      p.line(G.labelX - 2, -G.rh + 3, G.dateR + 2, -G.rh + 3); p.line(G.labelX - 2, 3, G.dateR + 2, 3);
-      usdCell(p, r.total, true);
-    }, { green: true });
     blank(1);
     // footnotes
     const notes = [[r.parkNote], [r.acNote ? "Kitchen rangehood and three (3) split-type air-conditioning units included" : "Kitchen rangehood included"],
@@ -145,8 +181,8 @@ window.OPTPDF = (() => {
       if (b) row(10, p => p.text(b, G.labelX, { size: 7 }));
     });
     blank(1);
-    // handover box
-    row(G.rh * 3.4, p => {
+    // handover box (not on the cash sample)
+    if (!r.isCash) row(G.rh * 3.4, p => {
       const T0 = -G.rh * 3.4 + 3.6 + 1, x0 = G.phpX - 6, x1 = G.dateR + 2, h = G.rh * 3;
       p.rect(x0, T0, x1 - x0, h);
       p.text(`Handover / Transfer Fees (estimated at ${Math.round(r.handoverPct * 1000) / 10}% of TCP)`, (x0 + x1) / 2, { y: T0 + G.rh * 0.85, align: "center", bold: true, size: 8 });
