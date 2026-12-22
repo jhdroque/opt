@@ -4,6 +4,12 @@
 <link rel="icon" href="logo_CAB.png">
 <link rel="apple-touch-icon" href="logo_CAB.png">
 <meta charset="utf-8">
+<script id="updchk">
+// Browsers cache this page for ~10 min on GitHub Pages: if a newer build is out, reload straight to it.
+(function(){var B="1797899175";try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+if(j&&j.v&&j.v!==B&&sessionStorage.getItem("optReloaded")!==j.v){sessionStorage.setItem("optReloaded",j.v);location.replace(location.pathname+"?v="+j.v);}}).catch(function(){});}catch(e){}})();
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OPT Generator</title>
 <meta name="robots" content="noindex,nofollow">
@@ -144,12 +150,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}tr.hl td{font-weight:600
 </main>
 <button id="save" type="button">Save PDF</button>
 
-<script src="jspdf.umd.min.js?v=1797899093"></script>
+<script src="jspdf.umd.min.js?v=1797899175"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="config.js?v=1797899093"></script>
-<script src="engine.js?v=1797899093"></script>
-<script src="pdf.js?v=1797899093"></script>
-<script src="app.js?v=1797899093"></script>
+<script src="config.js?v=1797899175"></script>
+<script src="engine.js?v=1797899175"></script>
+<script src="pdf.js?v=1797899175"></script>
+<script src="app.js?v=1797899175"></script>
 <style id="hris">
 /* Look of Rockwell's HR Information System: navy bar with gold rule, gold uppercase titles and buttons, underline fields */
 :root{color-scheme:light;--bg:#f9f9f9;--card:#ffffff;--ink:#222;--mute:#777;--line:#e4e4e4;--navy:#040b1d;--gold:#c9ab5b;--goldink:#b8953e;--link:#2a8fd0;--bad:#b3261e;--badbg:#fdecea;--ok:#2e7d32}
