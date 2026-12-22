@@ -33,14 +33,14 @@ window.OPTPDF = (() => {
     const pr = (label, amt, { bold = false, php = false, under = false, tcp = false } = {}) => blk.push({ label, amt, bold, php, under, tcp });
     if (r.u.tower === "AUR") {
       pr("Unit price with VAT", r.price, { php: true });
-      if (r.disc > 0) { pr(r.discLabel, r.discAmt, { bold: true }); pr("Unit price", r.netUnit); }
+      if (r.disc > 0) { r.discLines.forEach(l => pr(l.label, l.amt, { bold: true })); pr("Unit price", r.netUnit); }
       pr(r.parkLabel, r.pPrice, { under: true });
       pr("Total price", r.netUnit + r.pPrice);
     } else {
       pr("Unit price with VAT", r.price, { php: true });
       pr(r.parkLabel, r.pPrice, { under: true });
       pr("Total price", r.price + r.pPrice);
-      if (r.disc > 0) { pr(r.discLabel, r.discAmt, { bold: true }); pr("Total price", r.tcp); }
+      if (r.disc > 0) { r.discLines.forEach(l => pr(l.label, l.amt, { bold: true })); pr("Total price", r.tcp); }
     }
     pr("Total Contract Price", r.tcp, { bold: true, php: true, tcp: true });
     blk.forEach((b, i) => row(G.rh, p => {

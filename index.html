@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <script id="updchk">
 // Browsers cache this page for ~10 min on GitHub Pages: if a newer build is out, reload straight to it.
-(function(){var B="1797899479";try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+(function(){var B="1797933365";try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
 if(j&&j.v&&j.v!==B&&sessionStorage.getItem("optReloaded")!==j.v){sessionStorage.setItem("optReloaded",j.v);location.replace(location.pathname+"?v="+j.v);}}).catch(function(){});}catch(e){}})();
 </script>
 
@@ -92,7 +92,11 @@ details summary{cursor:pointer;color:var(--goldink);font-size:14px;margin:0 0 12
       <label>Discount name on OPT<input id="discName" placeholder="2% Rockwell Discount"></label>
       <label>Promo discount %<input id="discPct" type="number" inputmode="decimal" step="0.01" min="0" value="0"></label>
     </div>
-    <label>UO / broker rebate % (added, not checked)<input id="rebatePct" type="number" inputmode="decimal" step="0.01" min="0" value="0"></label>
+    <div class="two">
+      <label>UO / broker discount name on OPT<input id="rebateName" placeholder="1% Broker Discount"></label>
+      <label>UO / broker discount %<input id="rebatePct" type="number" inputmode="decimal" step="0.01" min="0" value="0"></label>
+      <div class="unitfacts" style="grid-column:1/-1">Stacked: the promo discount comes off first, then the UO / broker discount comes off the balance. Each shows as its own line on the OPT.</div>
+    </div>
   </div>
   <div class="card" id="promoCard">
     <h2>BenCab promo <span style="font:500 13px Inter;color:var(--mute)">memo 98775</span></h2>
@@ -150,12 +154,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}tr.hl td{font-weight:600
 </main>
 <button id="save" type="button">Save PDF</button>
 
-<script src="jspdf.umd.min.js?v=1797899479"></script>
+<script src="jspdf.umd.min.js?v=1797933365"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="config.js?v=1797899479"></script>
-<script src="engine.js?v=1797899479"></script>
-<script src="pdf.js?v=1797899479"></script>
-<script src="app.js?v=1797899479"></script>
+<script src="config.js?v=1797933365"></script>
+<script src="engine.js?v=1797933365"></script>
+<script src="pdf.js?v=1797933365"></script>
+<script src="app.js?v=1797933365"></script>
 <style id="hris">
 /* Look of Rockwell's HR Information System: navy bar with gold rule, gold uppercase titles and buttons, underline fields */
 :root{color-scheme:light;--bg:#f9f9f9;--card:#ffffff;--ink:#222;--mute:#777;--line:#e4e4e4;--navy:#040b1d;--gold:#c9ab5b;--goldink:#b8953e;--link:#2a8fd0;--bad:#b3261e;--badbg:#fdecea;--ok:#2e7d32}

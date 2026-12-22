@@ -28,10 +28,16 @@ window.OPT = (() => {
       : `${pSlots} parking slot${pSlots > 1 ? "s" : ""} included`;
 
     // discount (Aurelio: off unit price · BenCab: off total incl. parking — as in the templates)
-    const promoDisc = +inp.discPct / 100 || 0, rebate = +inp.rebatePct / 100 || 0, disc = promoDisc + rebate;
-    const discAmt = u.tower === "CAB" ? (price + pPrice) * disc : price * disc;
+    // stacked discounts: promo first, then UO / broker on the balance (never added together)
+    const promoDisc = +inp.discPct / 100 || 0, rebate = +inp.rebatePct / 100 || 0;
+    const base = u.tower === "CAB" ? price + pPrice : price;            // Aurelio discounts the unit price only
+    const promoAmt = base * promoDisc, rebateAmt = (base - promoAmt) * rebate;
+    const discAmt = promoAmt + rebateAmt, disc = base ? discAmt / base : 0;
     const tcp = price + pPrice - discAmt;
-    const discLabel = `Less: (${inp.discName ? inp.discName : pct(disc) + " Discount"})`;
+    const discLines = [];
+    if (promoAmt > 0) discLines.push({ label: `Less: (${inp.discName ? inp.discName : pct(promoDisc) + " Discount"})`, amt: promoAmt });
+    if (rebateAmt > 0) discLines.push({ label: `Less: (${inp.rebateName ? inp.rebateName : pct(rebate) + " UO / Broker Discount"})`, amt: rebateAmt });
+    const discLabel = discLines.length ? discLines[0].label : "";
 
     // term
     const term = S.terms.find(t => t[0] === inp.term) || S.terms[1];
@@ -121,7 +127,7 @@ window.OPT = (() => {
     const toAmt = tcp * toP, cashAmt = isCash ? tcp - rf : 0;
     const total = rf + cashAmt + dpTotal + lines.reduce((a, l) => a + l.amt, 0) + toAmt;
     return {
-      ok: true, u, T, price, pType, pPrice, pSlots, parkLabel, parkNote, disc, discAmt, discLabel, tcp,
+      ok: true, u, T, price, pType, pPrice, pSlots, parkLabel, parkNote, disc, discAmt, discLabel, discLines, promoAmt, rebateAmt, tcp,
       netUnit: price - (u.tower === "AUR" ? discAmt : 0),
       term: term[0], dpP, amP, toP, ls, rf, res, N, dpTotal, dpLines, dpDate, firstMA, lastMA, M, amTotal,
       amShownPct: ls ? amP * (1 - share) : amP, monthlyPart, lsPart, nLS, lsPct: nLS ? amP * share / nLS : 0,

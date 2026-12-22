@@ -5,7 +5,7 @@ const money = n => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximum
 const COLS = "ABCDEFGHIJKLMNOP";
 const KEY = "optgen.v1";
 let DATA = null, PRICES = {}, LAYOUT_OK = true, view = "S";
-const FIELDS = ["unit","salutation","client","term","split","parking","customParkSlots","customParkPrice","discName","discPct","rebatePct",
+const FIELDS = ["unit","salutation","client","term","split","parking","customParkSlots","customParkPrice","discName","discPct","rebateName","rebatePct",
   "promo","earlierDate","fx","rf","resDate","toOverride","nLS","lsShare"];
 const CHECKS = ["plans", "showUSD"];
 let state = { tower: "AUR", option: "S" };
@@ -133,7 +133,7 @@ function writeForm() {
 function inputs() {
   return { unit: state.unit, term: state.term, option: state.option, split: state.split, parking: state.parking,
     customParkSlots: state.customParkSlots, customParkPrice: state.customParkPrice, discName: (state.discName || "").trim(),
-    discPct: state.discPct, rebatePct: state.rebatePct, rf: state.rf, resDate: state.resDate, toOverride: state.toOverride,
+    discPct: state.discPct, rebatePct: state.rebatePct, rebateName: (state.rebateName || "").trim(), rf: state.rf, resDate: state.resDate, toOverride: state.toOverride,
     fx: state.fx, showUSD: state.showUSD, lsShare: state.lsShare, nLS: state.nLS,
     promo: state.tower === "CAB" ? state.promo : "none", earlierDate: state.earlierDate };
 }
