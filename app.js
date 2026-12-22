@@ -102,6 +102,24 @@ function fillUnits() {
   $("promoCard").classList.toggle("hide", state.tower !== "CAB");
 }
 
+// turnover dates offered by memo 98775 (Mar–Dec 2027), each labelled for the selected unit
+const TO_DATES = () => DATA.settings.promo.earlierDates.filter(e => e[1] >= "2027-03-01");
+function fillTO() {
+  const P = DATA.settings.promo, u = DATA.units.find(x => x.unit === state.unit), fn = u ? floorNum(u.floor) : -1;
+  const band = P.bands.find(b => fn >= b[0] && fn <= b[1]), sp = u && P.special[u.unit];
+  const lab = e => {
+    if (!u || u.tower !== "CAB") return e[0];
+    if (sp) return e[0] === "Dec 2027" ? `${e[0]} — show unit, ${pct(sp.outright)} outright` : `${e[0]} — not offered (show unit stays Dec 2027)`;
+    const v = band ? band[4][P.earlierDates.indexOf(e)] : null, o = band ? band[3] : 0;
+    if (v === null) return `${e[0]} — N/A, not eligible`;
+    if (v === 0) return `${e[0]} — no earlier discount${o ? ` (${pct(o)} outright)` : ""}`;
+    return `${e[0]} — ${pct(v)} earlier${o ? ` + ${pct(o)} outright` : ""}`;
+  };
+  const sel = $("earlierDate"), keep = state.earlierDate;
+  opt(sel, TO_DATES().map(e => [e[0], lab(e)]));
+  sel.value = keep;
+}
+
 function readForm() {
   FIELDS.forEach(f => { if ($(f)) state[f] = $(f).value; });
   CHECKS.forEach(f => state[f] = $(f).checked);
@@ -124,7 +142,8 @@ function inputs() {
 function render() {
   if (!DATA) return;
   $("customPark").classList.toggle("hide", state.parking !== "Custom");
-  $("earlierWrap").classList.toggle("hide", state.promo !== "earlier");
+  $("earlierWrap").classList.toggle("hide", state.promo !== "std");
+  fillTO();
   const term = DATA.settings.terms.find(t => t[0] === state.term);
   $("split").disabled = !!(term && term[4]);
   if (term && term[4]) $("split").value = String(term[4]);
@@ -153,7 +172,8 @@ function render() {
   const promoDisc = +state.discPct / 100 || 0;
   chk.className = r.discOver ? "bad" : "ok";
   chk.textContent = r.discOver ? `✖ ${pct(promoDisc)} discount is above the ${pct(r.allowed)} allowed` : `✔ Discount within limit (max ${pct(r.allowed)})`;
-  const w = $("warn"); w.textContent = ""; r.warn.filter(x => !/above the|sell-all/.test(x)).forEach(t => { const li = document.createElement("li"); li.textContent = t; w.append(li); });
+  const w = $("warn"); w.textContent = ""; r.warn.filter(x => !/above the|sell-all/.test(x)).forEach(t => { const li = document.createElement("li"); li.textContent = t; if (/^Not eligible/.test(t)) li.className = "na"; w.append(li); });
+  if ($("promoNote")) $("promoNote").textContent = state.tower === "CAB" ? (r.promoNote || "") : "";
   // schedule table
   $("usdHead").classList.toggle("hide", !r.showUSD);
   const add = (a, b, amt, cls = "") => {
@@ -193,6 +213,7 @@ async function savePDF() {
     if (!rs[0].ok) throw new Error("Pick a unit first.");
     const purchaser = `${state.salutation || ""} ${state.client || ""}`.trim();
     rs.forEach(r => r.purchaser = purchaser);
+    if (rs[0].toStatus === "na" && !confirm(`${rs[0].u.unit} isn't eligible for ${state.earlierDate} turnover under memo 98775 (N/A).\n\nSave the PDF anyway?`)) { msg.textContent = "Save cancelled — pick an eligible turnover date."; return; }
     if (rs[0].discOver) msg.textContent = "Note: discount is above the memo limit. Building anyway…";
     const u = rs[0].u, fn = floorNum(u.floor);
     const images = { logo: await loadImg(`logo_${u.tower}.png`, false) };
@@ -218,12 +239,14 @@ async function boot() {
   opt($("term"), S.terms.map(t => [t[0], t[4] ? `${t[0]} (EMT)` : t[0]]));
   opt($("split"), Array.from({ length: 12 }, (_, i) => [String(i + 1), i ? `${i + 1} months` : "No split"]));
   opt($("parking"), ["Default", "None", "One Indoor", "Tandem", "Side-by-Side", "Custom"].map(x => [x, x]));
-  opt($("earlierDate"), S.promo.earlierDates.map(e => [e[0], e[0]]));
-  const defaults = { term: "10-30-60", split: "1", parking: "Default", promo: "ext", earlierDate: "Jun 2027", fx: String(S.fx), rf: String(S.rf),
+  const defaults = { term: "10-30-60", split: "1", parking: "Default", promo: "std", earlierDate: "Sep 2027", fx: String(S.fx), rf: String(S.rf),
     nLS: "4", lsShare: "50", discPct: "0", rebatePct: "0", plans: true, showUSD: false, customParkSlots: "1", customParkPrice: "1450000" };
   for (const k in defaults) if (state[k] === undefined || state[k] === "") state[k] = defaults[k];
   if (!state.fx62) { state.fx = "62"; state.fx62 = 1; persist(); }  // one-time: default rate now 62
   if (!state.usdDefaultOff) { state.showUSD = false; state.usdDefaultOff = 1; persist(); }  // one-time: USD now off by default
+  if (state.promo === "ext" || state.promo === "earlier") state.promo = "std";   // older saved choices
+  if (!TO_DATES().some(e => e[0] === state.earlierDate)) state.earlierDate = "Sep 2027";
+  fillTO();
   writeForm();
   seg("towerSeg", "tower", () => { fillUnits(); readForm(); });
   seg("optionSeg", "option");

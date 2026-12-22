@@ -43,26 +43,46 @@ window.OPT = (() => {
     const res = inp.resDate ? new Date(inp.resDate + "T00:00:00") : new Date();
     const N = fixedSplit > 0 ? fixedSplit : Math.max(1, Math.min(12, Math.round(+inp.split || 1)));
 
+    const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
     // promo (memo 98775)
     const P = S.promo, fn = floorNum(u.floor);
     let promoCode = 0, allowed = 0, promoTO = null, earlierPct = null, outright = 0;
     if (u.tower === "AUR") { allowed = P.aurMaxDisc; }
     else {
-      const codes = ["ext", "earlier", "cash", "emt", "none"];
-      promoCode = codes.indexOf(inp.promo) + 1 || 5;
+      // memo 98775: Standard promo with an explicit turnover date (Mar/Jun/Sep/Dec 2027), Cash, EMT, None.
+      // In the memo table N/A (null) = turnover not offered for that floor; "-" (0) = allowed, outright discount only.
+      const pc = inp.promo === "ext" || inp.promo === "earlier" ? "std" : inp.promo;
+      promoCode = { std: 2, cash: 3, emt: 4, none: 5 }[pc] || 5;
       const sp = P.special[u.unit];
       const band = P.bands.find(b => fn >= b[0] && fn <= b[1]);
       outright = sp ? sp.outright : band ? band[3] : 0;
       const ext = sp ? parseYM(sp.turnover) : band ? parseYM(band[2]) : null;
       const ei = P.earlierDates.findIndex(e => e[0] === inp.earlierDate);
-      earlierPct = !sp && band && ei >= 0 ? band[4][ei] : null;
+      const cellv = band && ei >= 0 ? band[4][ei] : null;
       const maxEarlier = band ? Math.max(0, ...band[4].filter(x => x !== null)) : 0;
-      if (sp) allowed = [sp.outright, sp.outright, sp.cash, 0, 0][promoCode - 1];
-      else allowed = [outright, earlierPct !== null ? outright + earlierPct : outright, outright + maxEarlier, 0, 0][promoCode - 1];
-      promoTO = sp ? parseYM(sp.turnover)
-        : [ext, earlierPct !== null ? parseYM(P.earlierDates[ei][1]) : ext, ext, parseYM(P.emtTurnover), null][promoCode - 1];
-      if (promoCode === 2 && !sp && earlierPct === null) warn.push(`Earlier turnover ${inp.earlierDate} is not offered for this floor.`);
-      if (promoCode === 2 && sp) warn.push("CAB-GI turnover stays Dec 2027 (show unit).");
+      const bandName = band ? (band[0] === 0 ? `Ground–${ord(band[1])} floor` : `${ord(band[0])}–${ord(band[1])} floor`) : "";
+      var toStatus = null, promoNote = "";
+      if (promoCode === 2) {
+        if (sp) {
+          allowed = sp.outright; promoTO = parseYM(sp.turnover); toStatus = "ok";
+          promoNote = `${u.unit} is a show unit: turnover stays Dec 2027 and the discount is ${pct(sp.outright)} outright.`;
+          if (inp.earlierDate !== "Dec 2027") warn.push(`${u.unit} turnover stays Dec 2027 (show unit), not ${inp.earlierDate}.`);
+        } else if (ei < 0 || cellv === null) {
+          toStatus = "na"; allowed = outright; promoTO = ei >= 0 ? parseYM(P.earlierDates[ei][1]) : ext;
+          warn.push(`Not eligible: ${u.unit} (${bandName}) can't be turned over in ${inp.earlierDate}. Memo 98775 marks it N/A. Pick another turnover date.`);
+        } else {
+          allowed = outright + cellv; promoTO = parseYM(P.earlierDates[ei][1]);
+          toStatus = cellv > 0 ? "disc" : "dash";
+          promoNote = cellv > 0
+            ? `Turnover ${inp.earlierDate}: ${pct(cellv)} earlier-turnover discount${outright ? ` + ${pct(outright)} outright` : ""} = ${pct(allowed)} max.`
+            : `Turnover ${inp.earlierDate}: no earlier-turnover discount for this floor (memo shows "–"). ${outright ? `Outright ${pct(outright)} only.` : "No promo discount."}`;
+        }
+      } else if (promoCode === 3) {
+        allowed = sp ? sp.cash : outright + maxEarlier; promoTO = ext;
+        promoNote = `Cash: up to ${pct(allowed)} (${pct(outright)} outright + ${pct(sp ? sp.cash - sp.outright : maxEarlier)} max earlier-turnover).`;
+      } else if (promoCode === 4) { allowed = 0; promoTO = parseYM(P.emtTurnover); promoNote = "EMT: no promo discount (UO / broker rebates only)."; }
+      else { allowed = 0; promoTO = null; }
+      earlierPct = cellv;
     }
     const discOver = promoDisc > allowed + 1e-6;
     if (discOver) warn.push(u.tower === "AUR"
@@ -105,6 +125,7 @@ window.OPT = (() => {
       term: term[0], dpP, amP, toP, ls, rf, res, N, dpTotal, dpLines, dpDate, firstMA, lastMA, M, amTotal,
       amShownPct: ls ? amP * (1 - share) : amP, monthlyPart, lsPart, nLS, lsPct: nLS ? amP * share / nLS : 0,
       lines, TO, toAmt, total, handoverPct: T.handover, handover: tcp * T.handover,
+      toStatus: typeof toStatus === "undefined" ? null : toStatus, promoNote: typeof promoNote === "undefined" ? "" : promoNote,
       fx: +inp.fx || 0, showUSD: inp.showUSD && +inp.fx > 0, warn, allowed, discOver, promoCode, promoTO,
       acNote: DATA.settings.promo.acUnits[u.unit] === true,
       optionText: ls ? "Lumpsum Term at Zero Interest" : "Straight Term at Zero Interest",
