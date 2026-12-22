@@ -8,7 +8,7 @@
 <title>OPT Generator</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Cinzel:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#10151f);--card:light-dark(#ffffff,#18202d);--ink:light-dark(#18202d,#eef0f3);--mute:light-dark(#5f6672,#9aa3b2);--line:light-dark(#e3ded3,#2a3444);--navy:#1f2a44;--gold:#b08d57;--goldink:light-dark(#8a6a3a,#d4b483);--bad:light-dark(#a1121f,#ff8a8a);--badbg:light-dark(#fde7e9,#3a1a1f);--ok:light-dark(#1f6b3a,#7fd69c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -31,9 +31,10 @@ header p{margin:2px 0 0;color:#cfd5e0;font-size:13px}
 #refresh{background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
 </style>
 <header><div class="in">
-  <div><h1>OPT Generator</h1><p>Rockwell at Nepo Center · The Aurelio · The BenCab</p></div>
+  <div class="brand"><div class="b1">OPT Generator</div><div class="b2">Rockwell at Nepo Center</div></div>
   <div id="avail"><span class="dot"></span><span id="availText">Loading availability…</span><button id="refresh" type="button">Sign in with Google</button></div>
 </div></header>
+<div class="pagehead"><h1 class="ptitle">Offer to Purchase</h1><div class="cutoff" id="cutoff">The Aurelio · The BenCab</div></div>
 
 <style>
 main{max-width:1240px;margin:auto;padding:18px 16px 110px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
@@ -148,5 +149,48 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}tr.hl td{font-weight:600
 <script src="engine.js?v=1797835713"></script>
 <script src="pdf.js?v=1797835713"></script>
 <script src="app.js?v=1797835713"></script>
+<style id="hris">
+/* Look of Rockwell's HR Information System: navy bar with gold rule, gold uppercase titles and buttons, underline fields */
+:root{color-scheme:light;--bg:#f9f9f9;--card:#ffffff;--ink:#222;--mute:#777;--line:#e4e4e4;--navy:#040b1d;--gold:#c9ab5b;--goldink:#b8953e;--link:#2a8fd0;--bad:#b3261e;--badbg:#fdecea;--ok:#2e7d32}
+body{font:15px/1.5 "Avenir Next",Avenir,"Nunito Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);border-bottom:6px solid var(--gold);padding:10px 24px 12px}
+header .in{max-width:1400px;align-items:center}
+.brand{display:inline-block;text-align:center}
+.brand .b1{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:500;color:var(--gold);font-size:22px;letter-spacing:.16em;text-transform:uppercase;line-height:1.15;padding-bottom:5px;border-bottom:2px solid var(--gold)}
+.brand .b2{font-family:Cinzel,"Trajan Pro",Georgia,serif;color:#fff;font-size:11px;letter-spacing:.32em;text-transform:uppercase;margin-top:6px}
+#avail{color:#d9dce3}
+#refresh{border:0;border-radius:2px;background:var(--gold);color:#fff;text-transform:uppercase;letter-spacing:.04em;font-size:13px;padding:8px 16px;box-shadow:0 2px 4px #0006}
+#refresh:hover{filter:brightness(1.06)}
+.pagehead{max-width:1400px;margin:auto;padding:22px 24px 0}
+.ptitle{font-family:inherit;font-weight:500;color:var(--gold);text-transform:uppercase;font-size:30px;letter-spacing:.01em;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.cutoff{color:var(--gold);font-size:15px;margin-top:12px}
+main{max-width:1400px;padding:14px 24px 110px}
+.card{background:transparent;border:0;border-radius:0;padding:6px 0 4px;margin-bottom:18px}
+.card h2,#out .card h2{font-family:inherit;font-weight:500;color:var(--gold);text-transform:uppercase;font-size:15px;letter-spacing:.06em;margin-bottom:8px}
+#out .card{background:#fff;border:1px solid var(--line);border-radius:0;padding:20px}
+label{color:var(--mute);font-size:12.5px}
+label>input,label>select{border:0;border-bottom:1px solid #b9b9b9;border-radius:0;background:transparent;color:var(--ink);padding:6px 2px;font-size:16px}
+label>input:focus,label>select:focus{outline:0;border-bottom:2px solid var(--gold)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.seg{border:0;border-radius:0;gap:8px;overflow:visible}
+.seg button{background:#fff;border:1px solid var(--gold);border-radius:2px;color:var(--goldink);text-transform:uppercase;font-size:13px;letter-spacing:.04em}
+.seg button[aria-pressed=true]{background:var(--gold);color:#fff;box-shadow:0 2px 4px #0003}
+.chk input{accent-color:var(--gold)}
+details summary{color:var(--goldink);text-transform:uppercase;font-size:13px;letter-spacing:.04em}
+.big{border-bottom:1px solid var(--line)}
+.big .k{color:var(--mute);text-transform:uppercase;font-size:12px;letter-spacing:.05em}
+.big .v{font-family:inherit;font-weight:600;color:var(--ink);font-size:38px}
+#unitLine{color:var(--gold)!important;font-size:15px!important;text-transform:none!important;letter-spacing:0!important}
+.facts div{border-left:3px solid var(--gold)}
+#save{border-radius:2px;background:var(--gold);color:#fff;text-transform:uppercase;letter-spacing:.06em;font-size:15px;padding:14px 34px;box-shadow:0 3px 8px #0005}
+#save:hover{filter:brightness(1.06)}
+.sched{border:0;border-radius:0}
+table{font-size:14px}
+th{background:#fff;color:#222;font-weight:500;text-transform:uppercase;font-size:12.5px;letter-spacing:.02em;border-bottom:2px solid #ddd;padding:10px}
+td{padding:9px 10px;border-bottom:1px solid #ececec}
+#rows td:nth-child(2){color:var(--link)}
+tr.ls td{color:var(--goldink)}
+#warn li{border-radius:0;border-left:3px solid var(--bad)}
+</style>
 </body>
 </html>
