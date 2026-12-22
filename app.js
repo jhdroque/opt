@@ -222,6 +222,7 @@ async function boot() {
   const defaults = { term: "10-30-60", split: "1", parking: "Default", promo: "ext", earlierDate: "Jun 2027", fx: String(S.fx), rf: String(S.rf),
     nLS: "4", lsShare: "50", discPct: "0", rebatePct: "0", plans: true, showUSD: false, customParkSlots: "1", customParkPrice: "1450000" };
   for (const k in defaults) if (state[k] === undefined || state[k] === "") state[k] = defaults[k];
+  if (!state.fx62) { state.fx = "62"; state.fx62 = 1; persist(); }  // one-time: default rate now 62
   if (!state.usdDefaultOff) { state.showUSD = false; state.usdDefaultOff = 1; persist(); }  // one-time: USD now off by default
   writeForm();
   seg("towerSeg", "tower", () => { fillUnits(); readForm(); });
